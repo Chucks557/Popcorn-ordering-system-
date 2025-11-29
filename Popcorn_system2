@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Popcorn Palace Orders</title>
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --popcorn-yellow: #FFC107;
+            --popcorn-light: #FFF8E1;
+            --caramel-brown: #795548;
+            --white: #ffffff;
+            --success-green: #4CAF50;
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--popcorn-light);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--white);
+            width: 100%;
+            max-width: 450px; /* Mobile focused, but looks good on desktop */
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header & Icon */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .popcorn-icon {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        h1 {
+            color: var(--caramel-brown);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        p.subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--caramel-brown);
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            background-color: #fafafa;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--popcorn-yellow);
+            background-color: var(--white);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Button */
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--popcorn-yellow);
+            color: var(--caramel-brown);
+            font-size: 1.1rem;
+            font-weight: 800;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Success Overlay */
+        .success-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .success-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .checkmark {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--success-green);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            margin-bottom: 15px;
+            transform: scale(0);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .success-overlay.active .checkmark {
+            transform: scale(1);
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .container { padding: 20px; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="success-overlay" id="successOverlay">
+            <div class="checkmark">✓</div>
+            <h2>Order Ready!</h2>
+            <p>Redirecting to WhatsApp...</p>
+        </div>
+
+        <header>
+            <div class="popcorn-icon">🍿</div>
+            <h1>Popcorn Palace</h1>
+            <p class="subtitle">Fresh & Crunchy, Straight to You</p>
+        </header>
+
+        <form id="orderForm">
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" placeholder="Ex: John Doe" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" placeholder="Ex: 080 1234 5678" required>
+            </div>
+
+            <div class="form-group">
+                <label for="orderType">Order Type</label>
+                <select id="orderType" onchange="toggleAddress()" required>
+                    <option value="" disabled selected>Select Option...</option>
+                    <option value="Delivery">Delivery ( to your door )</option>
+                    <option value="Pickup">Pickup ( at the store )</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="addressGroup" style="display:none;">
+                <label for="address">Delivery Address</label>
+                <textarea id="address" placeholder="Street, Building, Apartment No..."></textarea>
+            </div>
+
+            <hr style="border: 0; border-top: 1px dashed #ddd; margin: 20px 0;">
+
+            <div class="form-group">
+                <label for="size">Popcorn Size</label>
+                <select id="size" required>
+                    <option value="Small">Small Bag</option>
+                    <option value="Medium" selected>Medium Bag</option>
+                    <option value="Large">Large Bucket</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="flavor">Flavor</label>
+                <select id="flavor" required>
+                    <option value="Butter">Classic Butter</option>
+                    <option value="Caramel">Golden Caramel</option>
+                    <option value="Cheese">Savory Cheese</option>
+                    <option value="Spicy">Spicy Kick</option>
+                    <option value="Chocolate">Chocolate Drizzle</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" value="1" min="1" max="50" required>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Extra Notes (Optional)</label>
+                <textarea id="notes" placeholder="Ex: Less salt, extra napkins..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                Order on WhatsApp 
+                <span style="font-size: 1.2rem; vertical-align: middle;">🚀</span>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+
+        // CONFIGURATION: Change this to the business WhatsApp number
+        // Format: CountryCode + Number (No + symbol, no dashes)
+        const BUSINESS_PHONE = "09160028664"; 
+
+        // 1. Toggle Address Field based on Order Type
+        function toggleAddress() {
+            const orderType = document.getElementById('orderType').value;
+            const addressGroup = document.getElementById('addressGroup');
+            const addressInput = document.getElementById('address');
+
+            if (orderType === 'Delivery') {
+                addressGroup.style.display = 'block';
+                addressInput.setAttribute('required', 'true');
+            } else {
+                addressGroup.style.display = 'none';
+                addressInput.removeAttribute('required');
+                addressInput.value = ''; // Clear address if pickup
+            }
+        }
+
+        // 2. Handle Form Submission
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Stop standard page reload
+
+            // Get Values
+            const name = document.getElementById('fullName').value;
+            const phone = document.getElementById('phone').value;
+            const orderType = document.getElementById('orderType').value;
+            const address = document.getElementById('address').value;
+            const size = document.getElementById('size').value;
+            const flavor = document.getElementById('flavor').value;
+            const quantity = document.getElementById('quantity').value;
+            const notes = document.getElementById('notes').value;
+
+            // Construct Message
+            let message = `*🍿 New Popcorn Order 🍿*\n\n`;
+            message += `*Name:* ${name}\n`;
+            message += `*Phone:* ${phone}\n`;
+            message += `*Type:* ${orderType}\n`;
+            
+            if (orderType === 'Delivery') {
+                message += `*Address:* ${address}\n`;
+            }
+
+            message += `------------------\n`;
+            message += `*Size:* ${size}\n`;
+            message += `*Flavor:* ${flavor}\n`;
+            message += `*Qty:* ${quantity}\n`;
+            
+            if (notes) {
+                message += `*Notes:* ${notes}\n`;
+            }
+
+            // Encode the message for URL
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${BUSINESS_PHONE}?text=${encodedMessage}`;
+
+            // Trigger Success Animation
+            const overlay = document.getElementById('successOverlay');
+            overlay.classList.add('active');
+
+            // Redirect after 1.5 seconds
+            setTimeout(() => {
+                window.location.href = whatsappUrl;
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
